@@ -67,8 +67,8 @@ export function CTA() {
       setEmail('');
       setMessage('');
       setTimeout(() => setSubmitSuccess(false), 5000);
-    } catch (err: any) {
-      setSubmitError(err.message || 'Something went wrong.');
+    } catch {
+      setSubmitError('We couldn’t send your enquiry. Your message is still here—please try again or email hello@innovationark.co.');
     } finally {
       setIsSubmitting(false);
     }
@@ -170,9 +170,12 @@ export function CTA() {
 
               <form className="relative z-10 flex flex-col space-y-4" onSubmit={handleSubmit}>
                 {submitSuccess && (
-                  <div className="bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 px-4 py-3 rounded-xl flex items-center gap-2 text-xs font-semibold">
-                    <span className="material-symbols-outlined text-base text-emerald-600 dark:text-emerald-400">check_circle</span>
-                    Message sent successfully! We will reach out shortly.
+                  <div className="bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300 px-4 py-3 rounded-xl flex items-start gap-2 text-xs font-medium">
+                    <span className="material-symbols-outlined text-base text-emerald-600 dark:text-emerald-400" aria-hidden="true">check_circle</span>
+                    <span>
+                      <strong className="font-semibold">Your enquiry has been received.</strong>{' '}
+                      We’ll review your brief and reply with questions or a suggested next step.
+                    </span>
                   </div>
                 )}
 

@@ -6,16 +6,18 @@ import { DiscoveryModal } from '@/components/ui/DiscoveryModal';
 import { useTheme } from '@/components/ThemeProvider';
 import { getSiteSettings, SiteSettings, DEFAULT_SITE_SETTINGS } from '@/lib/api';
 
+import { SERVICES_CATALOG } from '@/lib/services-catalog';
+
 const navItems = [
-  { label: 'Services', href: '/#services', desc: 'Capabilities & engineering' },
-  { label: 'Process', href: '/#process', desc: 'How we build together' },
-  { label: 'Work', href: '/#work', desc: 'Case studies & products' },
+  { label: 'Services', href: '/services', desc: 'Capabilities & service scope' },
+  { label: 'Work', href: '/work', desc: 'Case studies & products' },
   { label: 'About', href: '/about', desc: 'Our team & philosophy' },
-  { label: 'Contact', href: '/#contact', desc: 'Start a conversation' },
+  { label: 'Contact', href: '/contact', desc: 'Start a conversation' },
 ];
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
@@ -60,15 +62,75 @@ export function Header() {
 
           {/* Desktop Navigation */}
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary navigation">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
+            {navItems.map((item) =>
+              item.label === 'Services' ? (
+                <div
+                  key={item.href}
+                  className="relative"
+                  onMouseEnter={() => setServicesOpen(true)}
+                  onMouseLeave={() => setServicesOpen(false)}
+                >
+                  <div className="flex items-center gap-1">
+                    <a
+                      href={item.href}
+                      className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                    >
+                      Services
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setServicesOpen((prev) => !prev)}
+                      aria-expanded={servicesOpen}
+                      aria-label="Toggle services menu"
+                      className="flex items-center text-slate-500 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        expand_more
+                      </span>
+                    </button>
+                  </div>
+                  {servicesOpen && (
+                    <div className="absolute left-0 top-full pt-2 w-80 z-50">
+                      <div className="rounded-2xl border border-slate-200/90 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#0d1118]">
+                        {SERVICES_CATALOG.map((svc) => (
+                          <a
+                            key={svc.slug}
+                            href={`/services/${svc.slug}`}
+                            onClick={() => setServicesOpen(false)}
+                            className="block rounded-xl px-3.5 py-2.5 transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.05]"
+                          >
+                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                              {svc.title}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+                              {svc.oneLiner}
+                            </p>
+                          </a>
+                        ))}
+                        <div className="mt-1 border-t border-slate-100 pt-1 dark:border-white/10">
+                          <a
+                            href="/services"
+                            onClick={() => setServicesOpen(false)}
+                            className="flex items-center justify-between rounded-xl px-3.5 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50/70 dark:text-blue-400 dark:hover:bg-blue-500/10"
+                          >
+                            <span>View all services</span>
+                            <span className="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
+                >
+                  {item.label}
+                </a>
+              )
+            )}
           </nav>
 
           {/* Right Action Controls */}
@@ -84,13 +146,13 @@ export function Header() {
               </span>
             </button>
 
-            {/* Desktop Start conversation button */}
-            <button
-              onClick={() => setDiscoveryOpen(true)}
+            {/* Desktop primary CTA */}
+            <a
+              href="/contact"
               className="hidden rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition-all hover:bg-blue-700 active:scale-98 dark:bg-white dark:text-slate-950 dark:hover:bg-blue-100 sm:inline-flex"
             >
-              Start a conversation
-            </button>
+              Discuss a project
+            </a>
 
             {/* Mobile Menu Hamburger Button */}
             <button

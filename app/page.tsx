@@ -19,7 +19,6 @@ import { BookingSection } from '@/components/sections/BookingSection';
 import { CTA } from '@/components/sections/CTA';
 import { CookieConsent } from '@/components/ui/CookieConsent';
 
-
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -104,21 +103,21 @@ export default function Home() {
       <main className="relative w-full z-10 bg-transparent transition-colors duration-300">
         <Hero />
 
-        <StatsSection />
-
-        <ClientMarks />
-
         <SectionStage className="w-full bg-transparent">
           <Services />
+        </SectionStage>
+
+        <SectionStage className="w-full bg-transparent">
+          <Portfolio />
         </SectionStage>
 
         <SectionStage className="w-full bg-transparent">
           <Process />
         </SectionStage>
 
-        <SectionStage className="w-full bg-transparent">
-          <Portfolio />
-        </SectionStage>
+        <StatsSection />
+
+        <ClientMarks />
 
         <SectionStage className="w-full bg-transparent">
           <FounderProfile />

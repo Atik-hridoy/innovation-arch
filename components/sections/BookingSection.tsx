@@ -7,11 +7,13 @@ const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const TIMES = ['09:30 AM', '11:00 AM', '02:00 PM', '03:30 PM', '05:00 PM'];
 const PROJECTS = ['Web platform or SaaS', 'Mobile application', 'AI and automation', 'Technical review', 'Still exploring'];
 const startOfDay = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate());
+const toLocalIsoDate = (value: Date) =>
+  `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
 
 export function BookingSection() {
   const today = useMemo(() => startOfDay(new Date()), []);
   const tomorrow = useMemo(() => new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1), [today]);
-  const [visibleMonth, setVisibleMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [visibleMonth, setVisibleMonth] = useState(() => new Date(tomorrow.getFullYear(), tomorrow.getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(tomorrow);
   const [selectedTime, setSelectedTime] = useState('02:00 PM');
   const [name, setName] = useState('');
@@ -35,7 +37,7 @@ export function BookingSection() {
         name,
         email,
         project_type: project,
-        preferred_date: selectedDate.toISOString().slice(0, 10),
+        preferred_date: toLocalIsoDate(selectedDate),
         preferred_time: selectedTime,
         timezone: 'Asia/Dhaka',
         brief,
@@ -55,14 +57,14 @@ export function BookingSection() {
         <div className="mb-8 sm:mb-12 grid gap-4 sm:gap-6 lg:grid-cols-[1fr_.72fr] lg:items-end">
           <div>
             <span className="inline-block font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
-              Schedule a consultation
+              Availability request
             </span>
             <h2 className="mt-3 text-balance text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight tracking-[-0.035em] sm:tracking-[-0.045em] text-slate-950 dark:text-white">
-              A useful first conversation starts with context.
+              Request a 30-minute discovery call
             </h2>
           </div>
           <p className="max-w-xl text-xs sm:text-sm md:text-base leading-relaxed text-slate-600 dark:text-slate-400">
-            Choose a preferred date and time, then share what you are working on. We will review your context and confirm availability by email.
+            Select a preferred time. We’ll confirm availability by email. All times shown in Asia/Dhaka (GMT+6).
           </p>
         </div>
 
@@ -206,7 +208,7 @@ export function BookingSection() {
                   <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Preferred Time Slot
                   </p>
-                  <span className="text-[10px] font-mono text-slate-400">GMT+6 Dhaka</span>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">All times shown in Asia/Dhaka</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {TIMES.map((time) => (
@@ -244,10 +246,10 @@ export function BookingSection() {
                     <span className="material-symbols-outlined text-2xl">check_circle</span>
                   </div>
                   <h3 className="mt-4 text-xl sm:text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
-                    Request received!
+                    Your preferred time has been requested.
                   </h3>
                   <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400 max-w-xs">
-                    We will review your note and confirm your session for {dateLabel} at {selectedTime} by email.
+                    Requested for {dateLabel} at {selectedTime} (Asia/Dhaka). The meeting is confirmed once you receive our confirmation email.
                   </p>
                 </div>
               ) : (
@@ -326,8 +328,8 @@ export function BookingSection() {
                     disabled={status === 'sending'}
                     className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 py-3.5 px-5 text-sm font-semibold text-white shadow-md active:scale-98 transition-all hover:bg-blue-600 disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-slate-950 dark:hover:bg-blue-100"
                   >
-                    <span>{status === 'sending' ? 'Sending request…' : 'Request This Time'}</span>
-                    <span className="material-symbols-outlined text-base">arrow_forward</span>
+                    <span>{status === 'sending' ? 'Sending request…' : 'Request this time'}</span>
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
                   </button>
 
                   <p className="mt-2.5 text-center text-[10px] leading-relaxed text-slate-400">

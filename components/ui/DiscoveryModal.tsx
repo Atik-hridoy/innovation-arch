@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createBooking } from '@/lib/api';
 
 interface DiscoveryModalProps {
@@ -13,6 +13,8 @@ const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const SERVICES = ['Web platform or SaaS', 'Mobile application', 'AI and automation', 'Technical review', 'Not sure yet'];
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+const toLocalIsoDate = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
   const today = useMemo(() => startOfDay(new Date()), []);
@@ -22,7 +24,9 @@ export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
     return date;
   }, [today]);
 
-  const [visibleMonth, setVisibleMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  const [visibleMonth, setVisibleMonth] = useState(() => new Date(initialDate.getFullYear(), initialDate.getMonth(), 1));
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [selectedDate, setSelectedDate] = useState(initialDate);
   const [selectedTime, setSelectedTime] = useState('02:00 PM');
   const [name, setName] = useState('');
@@ -35,13 +39,42 @@ export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
 
   useEffect(() => {
     if (!isOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
     document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', closeOnEscape);
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 0);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus?.();
     };
   }, [isOpen, onClose]);
 
@@ -69,7 +102,7 @@ export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
         name,
         email,
         project_type: service,
-        preferred_date: selectedDate.toISOString().slice(0, 10),
+        preferred_date: toLocalIsoDate(selectedDate),
         preferred_time: selectedTime,
         timezone: 'Asia/Dhaka',
         brief,
@@ -89,6 +122,7 @@ export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
       onMouseDown={(event) => event.target === event.currentTarget && onClose()}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-title"
@@ -96,12 +130,13 @@ export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
       >
         {/* Sticky Close Button */}
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="absolute right-3.5 top-3.5 z-30 grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white/90 text-slate-500 backdrop-blur-md transition-colors hover:text-slate-950 dark:border-white/10 dark:bg-[#0b0e13]/90 dark:hover:text-white active:scale-95"
+          className="absolute right-3.5 top-3.5 z-30 grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white/90 text-slate-500 backdrop-blur-md transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-white/10 dark:bg-[#0b0e13]/90 dark:hover:text-white active:scale-95"
           aria-label="Close booking dialog"
         >
-          <span className="material-symbols-outlined text-lg">close</span>
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
 
         {success ? (
@@ -113,10 +148,10 @@ export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
               Request received
             </p>
             <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950 dark:text-white">
-              We’ll confirm by email shortly.
+              Your preferred time has been requested.
             </h2>
             <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-              Your requested session is for <strong className="text-slate-900 dark:text-white">{dateLabel}</strong> at <strong className="text-slate-900 dark:text-white">{selectedTime}</strong>. We will send the Google Meet invitation to your email.
+              Requested for <strong className="text-slate-900 dark:text-white">{dateLabel}</strong> at <strong className="text-slate-900 dark:text-white">{selectedTime}</strong> (Asia/Dhaka). The meeting is confirmed once you receive our confirmation email.
             </p>
             <button
               type="button"
@@ -132,13 +167,13 @@ export function DiscoveryModal({ isOpen, onClose }: DiscoveryModalProps) {
             {/* Calendar & Time Section */}
             <section className="border-b border-slate-200 bg-slate-50/70 p-5 sm:p-7 dark:border-white/10 dark:bg-white/[0.025] lg:border-b-0 lg:border-r">
               <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
-                30-min discovery call
+                30-minute discovery call
               </span>
               <h2 id="booking-title" className="mt-1.5 text-xl sm:text-2xl font-semibold tracking-tight text-slate-950 dark:text-white">
-                Choose a time that suits you.
+                Request a 30-minute discovery call
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                A focused discussion about your product goals, timeline, and whether we are the right team to help.
+                Select a preferred time. We’ll confirm availability by email. All times shown in Asia/Dhaka.
               </p>
 
               {/* Month & Day Picker */}

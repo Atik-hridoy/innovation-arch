@@ -112,17 +112,31 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mt-4 max-w-xl text-pretty text-[13px] leading-6 text-slate-600 dark:text-slate-300 sm:mt-5 sm:text-base sm:leading-7 md:text-[17px] md:leading-7">
-            {heroBlock?.description || 'We help ambitious teams turn complex ideas into useful, dependable software—from the first product decision through launch and continued growth.'}
+          <p className="mt-4 max-w-xl text-pretty text-[14px] leading-6 text-slate-600 dark:text-slate-300 sm:mt-5 sm:text-base sm:leading-7 md:text-[17px] md:leading-7">
+            <strong className="font-semibold text-slate-900 dark:text-white">
+              Web platforms, mobile apps, and business automation.
+            </strong>{' '}
+            {heroBlock?.description ||
+              'We help teams build customer-facing products and simplify everyday operations—from planning and interface design to development and deployment.'}
           </p>
 
-          <div className="mt-5 grid w-full grid-cols-[1fr_auto] items-stretch gap-2.5 sm:mt-7 sm:flex sm:w-auto sm:flex-row sm:items-center sm:gap-3">
-            <button type="button" onClick={() => setIsModalOpen(true)} className="group inline-flex min-h-12 items-center justify-center rounded-[10px] bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(15,23,42,.14)] transition-all hover:bg-blue-700 active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-[#f5f5f4] dark:text-[#111827] dark:hover:bg-white">
-              {heroBlock?.cta_text || 'Discuss a project'}
-              <span className="material-symbols-outlined ml-2 text-base transition-transform group-hover:translate-x-1">arrow_forward</span>
-            </button>
-            <a href="#work" className="group inline-flex min-h-12 items-center justify-center rounded-[10px] border border-slate-300/80 bg-transparent px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-500 hover:bg-white/60 active:scale-98 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/[0.06] sm:px-6">
-              See our work
+          <p className="mt-3 text-xs font-medium tracking-wide text-slate-500 dark:text-slate-400 sm:text-sm">
+            Customer portals · Business dashboards · Mobile apps · Workflow automation
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7">
+            <a
+              href="/contact"
+              className="group inline-flex min-h-12 items-center justify-center rounded-[10px] bg-[#111827] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(15,23,42,.14)] transition-all hover:bg-blue-700 active:scale-98 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:bg-[#f5f5f4] dark:text-[#111827] dark:hover:bg-white"
+            >
+              <span>{heroBlock?.cta_text || 'Discuss a project'}</span>
+              <span className="material-symbols-outlined ml-2 text-base transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a
+              href="/work"
+              className="group inline-flex min-h-12 items-center justify-center rounded-[10px] border border-slate-300/80 bg-transparent px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-500 hover:bg-white/60 active:scale-98 dark:border-white/15 dark:text-slate-300 dark:hover:bg-white/[0.06] sm:px-6"
+            >
+              <span>See our work</span>
               <span className="material-symbols-outlined ml-1.5 text-base transition-transform group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
             </a>
           </div>
