@@ -81,6 +81,7 @@ export function Services() {
                   <button
                     type="button"
                     onClick={() => setActive(index)}
+                    aria-label={`Quick view: ${service.title}`}
                     className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-blue-500 hover:text-blue-600 dark:border-white/10 dark:text-slate-300 dark:hover:text-blue-400"
                   >
                     <span>Quick view</span>

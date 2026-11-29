@@ -13,7 +13,7 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export function Portfolio() {
+export function Portfolio({ headingLevel = 'h2' }: { headingLevel?: 'h1' | 'h2' }) {
   const sectionRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const rowsRef = useRef<(HTMLDivElement | null)[]>([]);
@@ -100,6 +100,7 @@ export function Portfolio() {
           eyebrow="Selected work"
           title="Products shaped around real operational needs."
           description="A closer look at platforms, applications, and digital systems we have helped bring to life."
+          headingLevel={headingLevel}
         />
       </div>
 

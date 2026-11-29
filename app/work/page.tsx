@@ -15,7 +15,7 @@ export default function WorkPage() {
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#070709] text-slate-900 dark:text-slate-100">
       <Header />
       <main className="flex-1 pt-20">
-        <Portfolio />
+        <Portfolio headingLevel="h1" />
       </main>
       <Footer />
     </div>

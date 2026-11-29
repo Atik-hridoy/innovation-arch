@@ -128,8 +128,8 @@ export function AutomationDemo() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-slate-500 dark:text-slate-400">
           {confirmed
-            ? `Approved for export: ${supplier} · ${invoiceNumber} · ${total}`
-            : 'Edit any field above, then confirm before exporting to CSV or Excel.'}
+            ? 'Preview ready below. Your team can review or adjust before exporting.'
+            : 'Edit any field above, then confirm to preview the export row.'}
         </p>
         <button
           type="button"
@@ -140,9 +140,37 @@ export function AutomationDemo() {
               : 'bg-slate-950 text-white hover:bg-blue-700 dark:bg-white dark:text-slate-950 dark:hover:bg-blue-100'
           }`}
         >
-          {confirmed ? 'Confirmed for export ✓' : 'Confirm & preview export'}
+          {confirmed ? 'Export preview ready ✓' : 'Confirm & preview export'}
         </button>
       </div>
+
+      {confirmed && (
+        <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/25">
+          <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+            Export preview (CSV / Excel row)
+          </p>
+          <div className="mt-2 overflow-x-auto rounded-lg border border-emerald-200/80 bg-white dark:border-emerald-900/40 dark:bg-[#0d1118]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-emerald-50/80 font-semibold text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
+                <tr>
+                  <th className="px-3 py-2">Supplier</th>
+                  <th className="px-3 py-2">Invoice #</th>
+                  <th className="px-3 py-2">Total</th>
+                  <th className="px-3 py-2">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="text-slate-900 dark:text-white">
+                  <td className="px-3 py-2 font-medium">{supplier}</td>
+                  <td className="px-3 py-2 font-mono">{invoiceNumber}</td>
+                  <td className="px-3 py-2 font-semibold">{total}</td>
+                  <td className="px-3 py-2 text-emerald-700 dark:text-emerald-400">Approved</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

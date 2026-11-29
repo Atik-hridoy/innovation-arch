@@ -16,10 +16,11 @@ export function Footer() {
   };
 
   const links = [
-    { label: 'Work', href: '/#work' },
-    { label: 'Services', href: '/#services' },
+    { label: 'Services', href: '/services' },
+    { label: 'Work', href: '/work' },
     { label: 'Process', href: '/#process' },
     { label: 'About', href: '/about' },
+    { label: 'Contact', href: '/contact' },
     { label: 'Privacy', href: '/privacy' },
     { label: 'Terms', href: '/terms' },
     settings?.email_address && { label: 'Email', href: `mailto:${settings.email_address}` },

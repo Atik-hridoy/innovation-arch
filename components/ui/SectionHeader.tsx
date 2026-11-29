@@ -9,6 +9,7 @@ export interface SectionHeaderProps {
   align?: 'left' | 'center';
   className?: string;
   action?: React.ReactNode;
+  headingLevel?: 'h1' | 'h2';
   enableTrail?: boolean;
   trailImages?: string[];
 }
@@ -20,8 +21,10 @@ export function SectionHeader({
   align = 'left',
   className = '',
   action,
+  headingLevel = 'h2',
 }: SectionHeaderProps) {
   const centered = align === 'center';
+  const HeadingTag = headingLevel;
 
   return (
     <div className={`mb-8 sm:mb-12 md:mb-16 ${centered ? 'text-center' : 'text-left'} ${className}`}>
@@ -30,9 +33,9 @@ export function SectionHeader({
           <p className="mb-2.5 sm:mb-3.5 font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
             {eyebrow}
           </p>
-          <h2 className="text-balance text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight sm:leading-[1.04] tracking-[-0.035em] sm:tracking-[-0.04em] text-slate-950 dark:text-white">
+          <HeadingTag className="text-balance text-2xl xs:text-3xl sm:text-4xl md:text-5xl font-semibold leading-tight sm:leading-[1.04] tracking-[-0.035em] sm:tracking-[-0.04em] text-slate-950 dark:text-white">
             {title}
-          </h2>
+          </HeadingTag>
           {description && (
             <p className="mt-3 sm:mt-4 max-w-2xl text-xs sm:text-sm md:text-base leading-relaxed sm:leading-7 text-slate-600 dark:text-slate-400">
               {description}

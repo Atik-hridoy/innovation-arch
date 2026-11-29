@@ -23,6 +23,19 @@ const BUDGET_OPTIONS = [
 
 const TIMELINE_OPTIONS = ['Flexible', 'Have a target date'];
 
+const BRIEF_HELPERS: Record<string, string> = {
+  'Web platform':
+    'For example: We need a portal where customers can place orders and our staff can update delivery status.',
+  'Mobile app':
+    'For example: We need a student or customer app where users can view schedules, receive updates, and submit requests.',
+  Automation:
+    'For example: Our accounts team receives supplier invoices as PDFs and manually copies totals into a spreadsheet every day.',
+  'Cloud support':
+    'For example: We already have a web application and want to organize VPS deployment, automated backups, and uptime alerts.',
+  'Not sure':
+    'For example: Our team tracks orders in Excel and WhatsApp, and we want a cleaner way to manage stock and customer updates.',
+};
+
 export function ContactFormClient() {
   const searchParams = useSearchParams();
   const serviceSlug = searchParams.get('service') || '';
@@ -33,6 +46,8 @@ export function ContactFormClient() {
   const [brief, setBrief] = useState('');
   const [budget, setBudget] = useState('Need guidance');
   const [timeline, setTimeline] = useState('Flexible');
+  const [targetDate, setTargetDate] = useState('');
+  const [deadlineContext, setDeadlineContext] = useState('');
   const [fieldErrors, setFieldErrors] = useState<{
     name?: string;
     email?: string;
@@ -67,10 +82,17 @@ export function ContactFormClient() {
     if (!validate()) return;
 
     setStatus('sending');
+    const timelineLine =
+      timeline === 'Have a target date'
+        ? `Desired timeline: Target date ${targetDate || 'not specified'}${
+            deadlineContext.trim() ? ` (${deadlineContext.trim()})` : ''
+          }`
+        : `Desired timeline: ${timeline}`;
+
     const formattedMessage = [
       `What they need: ${need}`,
       `Budget range: ${budget}`,
-      `Desired timeline: ${timeline}`,
+      timelineLine,
       '',
       brief.trim(),
     ].join('\n');
@@ -85,6 +107,8 @@ export function ContactFormClient() {
       setName('');
       setEmail('');
       setBrief('');
+      setTargetDate('');
+      setDeadlineContext('');
       setFieldErrors({});
     } catch {
       setStatus('error');
@@ -120,6 +144,15 @@ export function ContactFormClient() {
       onSubmit={handleSubmit}
       className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#0d1118] sm:p-8 space-y-5"
     >
+      <div className="border-b border-slate-100 pb-3 dark:border-white/10">
+        <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-blue-600 dark:text-blue-400">
+          Written enquiry
+        </p>
+        <h2 className="mt-1 text-lg font-semibold text-slate-950 dark:text-white">
+          Send a project brief
+        </h2>
+      </div>
+
       {status === 'error' && (
         <div
           role="alert"
@@ -218,7 +251,7 @@ export function ContactFormClient() {
           className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-3 text-sm leading-relaxed outline-none focus:border-blue-600 focus:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:focus:border-blue-500"
         />
         <p id="contact-brief-helper" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-          For example: We need a portal where customers can place orders and our staff can update delivery status.
+          {BRIEF_HELPERS[need] || BRIEF_HELPERS['Not sure']}
         </p>
         {fieldErrors.brief && (
           <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.brief}</p>
@@ -263,12 +296,46 @@ export function ContactFormClient() {
         </div>
       </div>
 
+      {timeline === 'Have a target date' && (
+        <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03] sm:grid-cols-2">
+          <div>
+            <label htmlFor="contact-target-date" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Target date
+            </label>
+            <input
+              id="contact-target-date"
+              type="date"
+              value={targetDate}
+              onChange={(e) => setTargetDate(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-600 dark:border-white/10 dark:bg-slate-900"
+            />
+          </div>
+          <div>
+            <label htmlFor="contact-deadline-context" className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Deadline context <span className="font-normal text-slate-400">(optional)</span>
+            </label>
+            <input
+              id="contact-deadline-context"
+              type="text"
+              value={deadlineContext}
+              onChange={(e) => setDeadlineContext(e.target.value)}
+              placeholder="e.g. Preferred launch before Ramadan / event"
+              aria-describedby="contact-deadline-helper"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-blue-600 dark:border-white/10 dark:bg-slate-900"
+            />
+            <p id="contact-deadline-helper" className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              Is this a fixed deadline or a preferred launch date?
+            </p>
+          </div>
+        </div>
+      )}
+
       <button
         type="submit"
         disabled={status === 'sending'}
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-slate-950 dark:hover:bg-blue-100"
       >
-        <span>{status === 'sending' ? 'Sending your enquiry…' : 'Send enquiry'}</span>
+        <span>{status === 'sending' ? 'Sending your enquiry…' : 'Send a project brief'}</span>
         <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
       </button>
     </form>

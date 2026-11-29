@@ -8,13 +8,9 @@ import { Header } from '@/components/Header';
 import { GlobalOverlays } from '@/components/GlobalOverlays';
 import { SectionStage } from '@/components/SectionStage';
 import { Hero } from '@/components/sections/Hero';
-import { StatsSection } from '@/components/sections/StatsSection';
-import { ClientMarks } from '@/components/sections/ClientMarks';
 import { Services } from '@/components/sections/Services';
 import { Process } from '@/components/sections/Process';
 import { Portfolio } from '@/components/sections/Portfolio';
-import { FounderProfile } from '@/components/sections/FounderProfile';
-import { TechStack } from '@/components/sections/TechStack';
 import { BookingSection } from '@/components/sections/BookingSection';
 import { CTA } from '@/components/sections/CTA';
 import { CookieConsent } from '@/components/ui/CookieConsent';
@@ -113,18 +109,6 @@ export default function Home() {
 
         <SectionStage className="w-full bg-transparent">
           <Process />
-        </SectionStage>
-
-        <StatsSection />
-
-        <ClientMarks />
-
-        <SectionStage className="w-full bg-transparent">
-          <FounderProfile />
-        </SectionStage>
-
-        <SectionStage className="w-full bg-transparent">
-          <TechStack />
         </SectionStage>
 
         <SectionStage className="w-full bg-transparent">

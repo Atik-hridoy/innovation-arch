@@ -1,11 +1,25 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createBooking } from '@/lib/api';
 
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const TIMES = ['09:30 AM', '11:00 AM', '02:00 PM', '03:30 PM', '05:00 PM'];
-const PROJECTS = ['Web platform or SaaS', 'Mobile application', 'AI and automation', 'Technical review', 'Still exploring'];
+const PROJECTS = [
+  'Web platform or SaaS',
+  'Mobile application',
+  'AI and automation',
+  'Cloud infrastructure & support',
+  'Technical review',
+  'Still exploring',
+];
+
+const SERVICE_TO_BOOKING_PROJECT: Record<string, string> = {
+  'web-development': 'Web platform or SaaS',
+  'mobile-app-development': 'Mobile application',
+  'ai-automation': 'AI and automation',
+  'cloud-infrastructure': 'Cloud infrastructure & support',
+};
 const startOfDay = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate());
 const toLocalIsoDate = (value: Date) =>
   `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
@@ -21,6 +35,14 @@ export function BookingSection() {
   const [project, setProject] = useState(PROJECTS[0]);
   const [brief, setBrief] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const slug = new URLSearchParams(window.location.search).get('service');
+    if (slug && SERVICE_TO_BOOKING_PROJECT[slug]) {
+      setProject(SERVICE_TO_BOOKING_PROJECT[slug]);
+    }
+  }, []);
 
   const year = visibleMonth.getFullYear();
   const month = visibleMonth.getMonth();
@@ -57,7 +79,7 @@ export function BookingSection() {
         <div className="mb-8 sm:mb-12 grid gap-4 sm:gap-6 lg:grid-cols-[1fr_.72fr] lg:items-end">
           <div>
             <span className="inline-block font-mono text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
-              Availability request
+              Request a discovery call
             </span>
             <h2 className="mt-3 text-balance text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight tracking-[-0.035em] sm:tracking-[-0.045em] text-slate-950 dark:text-white">
               Request a 30-minute discovery call

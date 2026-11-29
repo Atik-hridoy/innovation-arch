@@ -74,7 +74,7 @@ export function Hero() {
         <div className="absolute -left-32 top-10 h-[30rem] w-[30rem] rounded-full bg-blue-500/[0.055] blur-[120px] dark:bg-blue-500/[0.08]" />
       </div>
 
-      <div ref={particleLayerRef} className="pointer-events-none absolute inset-0 z-0 origin-[58%_30%] select-none opacity-100 will-change-transform sm:origin-[72%_50%]" aria-hidden="true">
+      <div ref={particleLayerRef} className="pointer-events-none absolute inset-0 z-0 origin-[58%_30%] select-none opacity-30 will-change-transform sm:origin-[72%_50%] md:opacity-100" aria-hidden="true">
         <AetherSwarm
           mode={isDark ? 'dark' : 'light'}
           embedded
@@ -89,7 +89,7 @@ export function Hero() {
       </div>
 
       <div className="pointer-events-none absolute inset-0 z-[1] hidden bg-[linear-gradient(90deg,#fbfcfe_0%,rgba(251,252,254,.97)_34%,rgba(251,252,254,.32)_56%,rgba(251,252,254,0)_76%),linear-gradient(180deg,transparent_58%,rgba(251,252,254,.92)_100%)] dark:bg-[linear-gradient(90deg,#05070b_0%,rgba(5,7,11,.96)_35%,rgba(5,7,11,.32)_60%,rgba(5,7,11,0)_84%),linear-gradient(180deg,transparent_58%,rgba(5,7,11,.92)_100%)] md:block" aria-hidden="true" />
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(110deg,rgba(251,252,254,.95)_0%,rgba(251,252,254,.76)_48%,rgba(251,252,254,.08)_100%),linear-gradient(180deg,rgba(251,252,254,.08)_0%,rgba(251,252,254,.35)_58%,#fbfcfe_94%)] dark:bg-[linear-gradient(110deg,rgba(5,7,11,.93)_0%,rgba(5,7,11,.72)_48%,rgba(5,7,11,.06)_100%),linear-gradient(180deg,rgba(5,7,11,.06)_0%,rgba(5,7,11,.36)_58%,#05070b_94%)] md:hidden" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-[linear-gradient(110deg,rgba(251,252,254,.98)_0%,rgba(251,252,254,.92)_58%,rgba(251,252,254,.65)_100%),linear-gradient(180deg,rgba(251,252,254,.4)_0%,rgba(251,252,254,.7)_58%,#fbfcfe_94%)] dark:bg-[linear-gradient(110deg,rgba(5,7,11,.94)_0%,rgba(5,7,11,.78)_52%,rgba(5,7,11,.15)_100%),linear-gradient(180deg,rgba(5,7,11,.10)_0%,rgba(5,7,11,.40)_58%,#05070b_94%)] md:hidden" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-start px-4 pb-6 pt-20 sm:px-8 sm:pb-8 sm:pt-24 md:grid-cols-12 md:px-12 md:pb-8 md:pt-24 lg:px-16">
         <div className="flex max-w-2xl flex-col items-start text-left md:col-span-7 lg:col-span-6">
