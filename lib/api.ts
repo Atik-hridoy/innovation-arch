@@ -387,6 +387,38 @@ export interface ContactPayload {
   name: string;
   email: string;
   message: string;
+  service_needed?: string;
+  budget_range?: string;
+  timeline?: string;
+  target_date?: string;
+  deadline_context?: string;
+}
+
+export interface ApiService {
+  id: number;
+  slug: string;
+  title: string;
+  short_title: string;
+  client_need: string;
+  one_liner: string;
+  explore_label: string;
+  hero_intro: string;
+  what_we_build: string[];
+  possible_scope: string[];
+  first_release_heading: string;
+  first_release_body: string;
+  deliverables: string[];
+  process_steps: string[];
+  faqs: { question: string; answer: string }[];
+  cta_label: string;
+  contact_option: string;
+  has_automation_demo: boolean;
+  sort_order: number;
+  is_published: boolean;
+}
+
+export async function getServices(): Promise<ApiService[]> {
+  return request<ApiService[]>('/services/');
 }
 
 export async function createContact(payload: ContactPayload): Promise<ContactMessage> {

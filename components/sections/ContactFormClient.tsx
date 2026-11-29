@@ -102,6 +102,12 @@ export function ContactFormClient() {
         name: name.trim(),
         email: email.trim(),
         message: formattedMessage,
+        service_needed: need,
+        budget_range: budget,
+        timeline,
+        target_date: timeline === 'Have a target date' ? targetDate : '',
+        deadline_context:
+          timeline === 'Have a target date' ? deadlineContext.trim() : '',
       });
       setStatus('success');
       setName('');
