@@ -202,7 +202,8 @@ export function ArkAssistant() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           messages: nextMessages.slice(-8),
-          temperature: 0.3,
+          lang,
+          temperature: 0.35,
           max_tokens: 400,
         }),
       });
@@ -371,7 +372,7 @@ export function ArkAssistant() {
           </div>
 
           {/* Guided Tour Strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200/70 bg-white/60 px-3 py-2 dark:border-white/10 dark:bg-white/[0.02]">
+          <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200/70 bg-white/60 px-3 py-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden dark:border-white/10 dark:bg-white/[0.02]">
             {TOUR_STOPS.map((stop) => (
               <button
                 key={stop.id}
@@ -408,8 +409,10 @@ export function ArkAssistant() {
             ))}
             {loading && (
               <div className="flex justify-start">
-                <div className="rounded-2xl border border-slate-200/70 bg-slate-100/80 px-3.5 py-2 text-slate-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-400">
-                  {lang === 'bn' ? 'লিখছে...' : 'Typing...'}
+                <div className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/70 bg-slate-100/80 px-3.5 py-2.5 text-slate-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.2s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.1s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-slate-400 animate-bounce" />
                 </div>
               </div>
             )}
@@ -467,7 +470,7 @@ export function ArkAssistant() {
           <X className="h-4 w-4" />
         ) : (
           <>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 p-1 dark:bg-white/10">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200/80 bg-white p-1">
               <img
                 src="/images/logo_mark.png"
                 alt=""
