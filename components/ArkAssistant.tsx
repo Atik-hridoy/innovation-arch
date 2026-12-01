@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useId } from 'react';
 import {
   X,
   Send,
-  Mic,
-  MicOff,
   Volume2,
   VolumeX,
   ArrowUpRight,
@@ -74,12 +72,86 @@ const TOUR_STOPS: TourStop[] = [
   },
 ];
 
+function MermaidDiagram({ code }: { code: string }) {
+  const uid = useId().replace(/:/g, '');
+  const [svg, setSvg] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function renderDiagram() {
+      try {
+        const mermaid = (await import('mermaid')).default;
+        const isDark = document.documentElement.classList.contains('dark');
+        mermaid.initialize({
+          startOnLoad: false,
+          theme: isDark ? 'dark' : 'neutral',
+          securityLevel: 'strict',
+        });
+        const { svg: rendered } = await mermaid.render(`ark-m-${uid}`, code.trim());
+        if (!cancelled) {
+          setSvg(rendered);
+          setFailed(false);
+        }
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
+    }
+    void renderDiagram();
+    return () => {
+      cancelled = true;
+    };
+  }, [code, uid]);
+
+  if (failed) {
+    return (
+      <pre className="mt-2 overflow-x-auto rounded-xl border border-slate-200/70 bg-slate-900 p-2.5 text-[11px] text-slate-100 dark:border-white/10">
+        {code}
+      </pre>
+    );
+  }
+
+  if (!svg) {
+    return (
+      <div className="mt-2 rounded-xl border border-slate-200/70 bg-white/70 p-3 text-[11px] text-slate-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
+        Rendering diagram...
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="mt-2 overflow-x-auto rounded-xl border border-slate-200/80 bg-white p-2.5 dark:border-white/10 dark:bg-[#0b0e14] [&_svg]:max-w-full [&_svg]:h-auto"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
+
+function MessageContent({ content }: { content: string }) {
+  const parts = content.split(/```mermaid\s*\n([\s\S]*?)```/gi);
+  if (parts.length === 1) {
+    return <>{content}</>;
+  }
+  return (
+    <div className="space-y-2">
+      {parts.map((part, idx) =>
+        idx % 2 === 1 ? (
+          <MermaidDiagram key={idx} code={part} />
+        ) : part.trim() ? (
+          <div key={idx} className="whitespace-pre-wrap">
+            {part.trim()}
+          </div>
+        ) : null
+      )}
+    </div>
+  );
+}
+
 export function ArkAssistant() {
   const [open, setOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [lang, setLang] = useState<Lang>('en');
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState('');
@@ -119,15 +191,17 @@ export function ArkAssistant() {
   }, []);
 
   const speakText = useCallback(
-    async (text: string, targetLang: Lang, forceSpeak = false) => {
-      if (!voiceEnabled && !forceSpeak) return;
+    async (text: string, targetLang: Lang) => {
+      if (!voiceEnabled) return;
+      const cleanForSpeech = text.replace(/```mermaid[\s\S]*?```/gi, '').trim();
+      if (!cleanForSpeech) return;
       stopAudio();
       setSpeaking(true);
       try {
         const res = await fetch('/api/tts', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, lang: targetLang }),
+          body: JSON.stringify({ text: cleanForSpeech, lang: targetLang }),
         });
         if (res.ok) {
           const blob = await res.blob();
@@ -150,7 +224,7 @@ export function ArkAssistant() {
       }
 
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(cleanForSpeech);
         utter.lang = targetLang === 'bn' ? 'bn-BD' : 'en-US';
         utter.onend = () => setSpeaking(false);
         utter.onerror = () => setSpeaking(false);
@@ -184,11 +258,13 @@ export function ArkAssistant() {
     }
     const guideText = lang === 'bn' ? stop.guideBn : stop.guideEn;
     setMessages((prev) => [...prev, { role: 'assistant', content: guideText }]);
-    void speakText(guideText, lang);
+    if (voiceEnabled) {
+      void speakText(guideText, lang);
+    }
   };
 
-  const sendMessage = async (textOverride?: string, fromVoice = false) => {
-    const text = (textOverride ?? input).trim();
+  const sendMessage = async () => {
+    const text = input.trim();
     if (!text || loading) return;
 
     setInput('');
@@ -203,8 +279,7 @@ export function ArkAssistant() {
         body: JSON.stringify({
           messages: nextMessages.slice(-8),
           lang,
-          temperature: 0.35,
-          max_tokens: 400,
+          temperature: 0.3,
         }),
       });
       const data = await res.json();
@@ -214,9 +289,9 @@ export function ArkAssistant() {
           ? 'দুঃখিত, এই মুহূর্তে উত্তর দিতে পারছি না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।'
           : 'Sorry, I could not connect right now. Please try again in a moment.');
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
-      const detectedLang: Lang = /[\u0980-\u09FF]/.test(reply) ? 'bn' : lang;
-      if (voiceEnabled || fromVoice) {
-        void speakText(reply, detectedLang, fromVoice);
+      if (voiceEnabled) {
+        const detectedLang: Lang = /[\u0980-\u09FF]/.test(reply) ? 'bn' : lang;
+        void speakText(reply, detectedLang);
       }
     } catch {
       const errMsg =
@@ -227,39 +302,6 @@ export function ArkAssistant() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const toggleVoiceInput = () => {
-    if (typeof window === 'undefined') return;
-    const SpeechRec =
-      (window as unknown as { SpeechRecognition?: new () => unknown; webkitSpeechRecognition?: new () => unknown })
-        .SpeechRecognition ||
-      (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
-
-    if (!SpeechRec) return;
-
-    const rec = new SpeechRec() as {
-      lang: string;
-      interimResults: boolean;
-      maxAlternatives: number;
-      onresult: (ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
-      onerror: () => void;
-      onend: () => void;
-      start: () => void;
-    };
-    rec.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
-    setListening(true);
-    rec.onresult = (ev) => {
-      const transcript = ev.results?.[0]?.[0]?.transcript;
-      if (transcript) {
-        void sendMessage(transcript, true);
-      }
-    };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
-    rec.start();
   };
 
   return (
@@ -397,13 +439,13 @@ export function ArkAssistant() {
                 className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[84%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 ${
+                  className={`max-w-[88%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 ${
                     m.role === 'user'
                       ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-950'
                       : 'border border-slate-200/70 bg-slate-100/80 text-slate-800 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-200'
                   }`}
                 >
-                  {m.content}
+                  <MessageContent content={m.content} />
                 </div>
               </div>
             ))}
@@ -418,7 +460,7 @@ export function ArkAssistant() {
             )}
           </div>
 
-          {/* Input Bar */}
+          {/* Input Bar (Clean, no mic icon) */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -426,23 +468,11 @@ export function ArkAssistant() {
             }}
             className="flex items-center gap-2 border-t border-slate-200/80 bg-slate-50/70 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.02]"
           >
-            <button
-              type="button"
-              onClick={toggleVoiceInput}
-              className={`rounded-xl p-2 transition ${
-                listening
-                  ? 'bg-red-500/15 text-red-600 dark:text-red-400'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:text-white'
-              }`}
-              aria-label="Voice input"
-            >
-              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-            </button>
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={lang === 'bn' ? 'আপনার প্রশ্ন লিখুন...' : 'Ask about services or work...'}
-              className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#0b0e14] dark:text-white dark:placeholder-slate-500 dark:focus:border-white/30"
+              placeholder={lang === 'bn' ? 'আপনার প্রশ্ন লিখুন...' : 'Ask about services, flow, or work...'}
+              className="flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs text-slate-900 placeholder-slate-400 focus:border-slate-400 focus:outline-none dark:border-white/10 dark:bg-[#0b0e14] dark:text-white dark:placeholder-slate-500 dark:focus:border-white/30"
             />
             <button
               type="submit"
