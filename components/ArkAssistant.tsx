@@ -24,6 +24,12 @@ interface TourStop {
   guideBn: string;
 }
 
+const QUICK_ASKS = [
+  { en: 'How do we start?', bn: 'কীভাবে শুরু করবো?' },
+  { en: 'Show how a project works', bn: 'কাজের ধাপগুলো দেখান' },
+  { en: 'What apps have you built?', bn: 'আপনাদের অ্যাপগুলো কী কী?' },
+];
+
 const TOUR_STOPS: TourStop[] = [
   {
     id: 'services',
@@ -263,11 +269,11 @@ export function ArkAssistant() {
     }
   };
 
-  const sendMessage = async () => {
-    const text = input.trim();
+  const sendMessage = async (textOverride?: string) => {
+    const text = (textOverride ?? input).trim();
     if (!text || loading) return;
 
-    setInput('');
+    if (!textOverride) setInput('');
     const nextMessages: ChatMsg[] = [...messages, { role: 'user', content: text }];
     setMessages(nextMessages);
     setLoading(true);
@@ -449,6 +455,23 @@ export function ArkAssistant() {
                 </div>
               </div>
             ))}
+            {messages.length <= 1 && !loading && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {QUICK_ASKS.map((q) => {
+                  const label = lang === 'bn' ? q.bn : q.en;
+                  return (
+                    <button
+                      key={q.en}
+                      type="button"
+                      onClick={() => void sendMessage(label)}
+                      className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-medium text-slate-700 transition hover:border-slate-400 hover:text-slate-950 dark:border-white/12 dark:bg-white/[0.04] dark:text-slate-200 dark:hover:border-white/30"
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             {loading && (
               <div className="flex justify-start">
                 <div className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/70 bg-slate-100/80 px-3.5 py-2.5 text-slate-500 dark:border-white/10 dark:bg-white/[0.05] dark:text-slate-400">

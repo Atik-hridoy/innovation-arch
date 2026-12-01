@@ -17,20 +17,21 @@ export async function POST(req: NextRequest) {
       : [];
     const lastUser = [...rawMessages].reverse().find((m) => m.role === 'user')?.content || '';
     const wantsBangla = body.lang === 'bn' || /[\u0980-\u09FF]/.test(lastUser);
-    const wantsDiagram = /(diagram|flowchart|flow\s*chart|visual|architecture|workflow|ডায়াগ্রাম|ফ্লোচার্ট)/i.test(
-      lastUser
-    );
+    const wantsVisual =
+      /(diagram|flowchart|flow\s*chart|visual|how.*work|how.*start|process|steps|timeline|kivabe|shuru|ডায়াগ্রাম|ফ্লোচার্ট|কীভাবে|ধাপ)/i.test(
+        lastUser
+      );
 
-    const diagramHint = wantsDiagram
-      ? ' Also include a clean ```mermaid fenced block using simple `flowchart TD` or `flowchart LR` syntax (example: `A[Step 1] --> B[Step 2]`) to visualize the flow clearly.'
+    const diagramHint = wantsVisual
+      ? ' Include a compact, non-technical ```mermaid block (`flowchart TD`) with 4 to 5 short everyday business steps (2-4 words each, no tech jargon like CI/CD or staging) so a non-technical client easily understands the journey.'
       : '';
 
     const styleHint = {
       role: 'system',
       content:
         (wantsBangla
-          ? 'You are Ark from InnovationArk (innovationark.co). Facts: Active services are Web Development (Next.js, Django, PostgreSQL) and Mobile App Development (Flutter, Native Android). Google Play apps (6): PDFtoolkit, Boikhoj, StepMath, Screen Capture: Draw & record, Hanban: Chinese to Bangla, Auralis: Music Player. Delivery: 6 steps (Requirements, Scope, Design, Development, Review, Release). Contact: hello@innovationark.co, +8801333410106. Reply in simple, clear, accurate Bangla (বাংলা) in 2-3 short sentences without inventing words.'
-          : 'You are Ark from InnovationArk (innovationark.co). Reply warmly and naturally like a helpful human studio advisor in 2-3 concise sentences. When asked how to start, briefly mention our quick discovery/scoping step before asking one focused follow-up question.') +
+          ? 'You are Ark from InnovationArk (innovationark.co). Facts: Active services are Web Platforms and Mobile Apps (Android & iOS). Google Play apps (6): PDFtoolkit, Boikhoj, StepMath, Screen Capture: Draw & record, Hanban: Chinese to Bangla, Auralis: Music Player. Contact: hello@innovationark.co, +8801333410106. Speak in simple, everyday Bangla (বাংলা) for non-technical business owners—avoid coding jargon. Reply in 2-3 friendly sentences.'
+          : 'You are Ark from InnovationArk (innovationark.co). Speak in warm, everyday business language for non-technical clients—avoid coding jargon unless asked. Explain things like a helpful partner in 2-3 concise sentences and ask one simple follow-up question.') +
         diagramHint,
     };
 
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
       headers['X-API-Key'] = ARK_API_KEY;
     }
 
-    const defaultMaxTokens = wantsDiagram ? 360 : 220;
+    const defaultMaxTokens = wantsVisual ? 300 : 220;
     const upstream = await fetch(ARK_API_URL, {
       method: 'POST',
       headers,
@@ -62,7 +63,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Store real visitor query & reply for future fine-tuning without blocking the response
     if (lastUser && data?.reply) {
       const latencyMs = Date.now() - startedAt;
       void fetch(BACKEND_LOG_URL, {
