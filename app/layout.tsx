@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ArkAssistant } from "@/components/ArkAssistant";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -61,6 +62,7 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'ProfessionalService', name: 'Innovation Ark', url: 'https://innovationark.co', email: 'hello@innovationark.co', areaServed: 'Worldwide', address: { '@type': 'PostalAddress', addressCountry: 'BD' }, sameAs: [] }) }} />
         <ThemeProvider>
           {children}
+          <ArkAssistant />
         </ThemeProvider>
       </body>
     </html>
