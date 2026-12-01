@@ -311,7 +311,7 @@ export function ArkAssistant() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200/80 bg-slate-50/80 px-4 py-3 dark:border-white/10 dark:bg-white/[0.03]">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white p-1.5 shadow-xs dark:border-white/15 dark:bg-[#0d1118]">
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/90 bg-white p-1.5 shadow-xs">
                 <img
                   src="/images/logo_mark.png"
                   alt="Innovation Ark"
