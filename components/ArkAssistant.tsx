@@ -78,7 +78,7 @@ export function ArkAssistant() {
   const [open, setOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [lang, setLang] = useState<Lang>('en');
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -119,8 +119,8 @@ export function ArkAssistant() {
   }, []);
 
   const speakText = useCallback(
-    async (text: string, targetLang: Lang) => {
-      if (!voiceEnabled) return;
+    async (text: string, targetLang: Lang, forceSpeak = false) => {
+      if (!voiceEnabled && !forceSpeak) return;
       stopAudio();
       setSpeaking(true);
       try {
@@ -187,7 +187,7 @@ export function ArkAssistant() {
     void speakText(guideText, lang);
   };
 
-  const sendMessage = async (textOverride?: string) => {
+  const sendMessage = async (textOverride?: string, fromVoice = false) => {
     const text = (textOverride ?? input).trim();
     if (!text || loading) return;
 
@@ -214,7 +214,9 @@ export function ArkAssistant() {
           : 'Sorry, I could not connect right now. Please try again in a moment.');
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
       const detectedLang: Lang = /[\u0980-\u09FF]/.test(reply) ? 'bn' : lang;
-      void speakText(reply, detectedLang);
+      if (voiceEnabled || fromVoice) {
+        void speakText(reply, detectedLang, fromVoice);
+      }
     } catch {
       const errMsg =
         lang === 'bn'
@@ -251,7 +253,7 @@ export function ArkAssistant() {
     rec.onresult = (ev) => {
       const transcript = ev.results?.[0]?.[0]?.transcript;
       if (transcript) {
-        void sendMessage(transcript);
+        void sendMessage(transcript, true);
       }
     };
     rec.onerror = () => setListening(false);
