@@ -2,8 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const ARK_API_URL = process.env.ARK_API_URL || 'https://ark.innovationark.co/v1/chat';
 const ARK_API_KEY = process.env.ARK_API_KEY || '';
+const BACKEND_LOG_URL =
+  process.env.ARK_CHAT_LOG_URL ||
+  (process.env.NEXT_PUBLIC_API_URL
+    ? `${process.env.NEXT_PUBLIC_API_URL.replace(/\/+$/, '')}/api/chat-logs/`
+    : 'https://admin.innovationark.co/api/chat-logs/');
 
 export async function POST(req: NextRequest) {
+  const startedAt = Date.now();
   try {
     const body = await req.json();
     const rawMessages: Array<{ role: string; content: string }> = Array.isArray(body.messages)
@@ -42,6 +48,24 @@ export async function POST(req: NextRequest) {
         { status: upstream.status }
       );
     }
+
+    // Store real visitor query & reply for future fine-tuning without blocking the response
+    if (lastUser && data?.reply) {
+      const latencyMs = Date.now() - startedAt;
+      void fetch(BACKEND_LOG_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: typeof body.session_id === 'string' ? body.session_id.slice(0, 120) : '',
+          language: wantsBangla ? 'bn' : 'en',
+          user_message: lastUser,
+          assistant_reply: data.reply,
+          model_name: data.model || 'ark-ai',
+          latency_ms: latencyMs,
+        }),
+      }).catch(() => undefined);
+    }
+
     return NextResponse.json(data);
   } catch (err) {
     return NextResponse.json(
